@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ vimPlugins, postgres-lsp, ... }:
 
 {
   enable = true;
@@ -49,13 +49,12 @@
     }
   ];
   extraPlugins = 
-    (with pkgs.vimPlugins; [
+    (with vimPlugins; [
       nvim-treesitter-parsers.templ
       vim-shellcheck
       vim-grammarous
       #nvim-metals # scala lsp
-    ]) ++
-    (with pkgs; [ postgres-lsp ]);
+    ]) ++ [ postgres-lsp ];
   plugins = {
     # loading spin for lsp server
     fidget.enable = true;

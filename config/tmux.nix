@@ -1,6 +1,6 @@
-{ pkgs, ... }: {
+{ tmuxPlugins, ... }: {
   enable = true;
-  plugins = with pkgs.tmuxPlugins; [ resurrect continuum ];
+  plugins = with tmuxPlugins; [ resurrect continuum ];
   extraConfig = ''
   # ressurect
   set -g @resurrect-strategy-vim 'session'
