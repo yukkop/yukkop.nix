@@ -3,10 +3,12 @@
      
   inputs = {
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs-newest.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-24-05.url = "github:nixos/nixpkgs/nixos-24.05";
+    nixpkgs-25-05.url = "github:nixos/nixpkgs/nixos-25.05";
     nixos-wsl = {
       url = "github:nix-community/NixOS-WSL/main";
-      inputs.nixpkgs.follows = "nixpkgs-24-05";
+      inputs.nixpkgs.follows = "nixpkgs-25-05";
     };
 
     nix-on-droid = {
@@ -17,41 +19,48 @@
 
     hyprland = {
       url = "github:hyprwm/Hyprland";
-      inputs.nixpkgs.follows = "nixpkgs-24-05";
+      inputs.nixpkgs.follows = "nixpkgs-25-05";
     };
 
-    nixos-hardware.url = "github:yukkop/nixos-hardware/b4497d9a077c777d9a7941517b7ef5045c3e873b";
+    nixos-hardware.url = "github:yukkop/nixos-hardware";
 
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-24.05";
-      inputs.nixpkgs.follows = "nixpkgs-24-05";
+      url = "github:nix-community/nixvim/nixos-25.05";
+      inputs.nixpkgs.follows = "nixpkgs-25-05";
     };
 
     deploy-rs = {
       url = "github:serokell/deploy-rs";
-      inputs.nixpkgs.follows = "nixpkgs-24-05";
+      inputs.nixpkgs.follows = "nixpkgs-25-05";
     };
 
     disko = {
       url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs-24-05";
+      inputs.nixpkgs.follows = "nixpkgs-25-05";
     };
 
     impermanence = {
       url = "github:nix-community/impermanence";
+      inputs.nixpkgs.follows = "nixpkgs-25-05";
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-24.05";
-      inputs.nixpkgs.follows = "nixpkgs-24-05";
+      url = "github:nix-community/home-manager/release-25.05";
+      inputs.nixpkgs.follows = "nixpkgs-25-05";
     };
 
     # privat repo
     # FIXME starter system in neverlate repo
     neverlate.url = "git+ssh://github/yukkop/neverlate.git?shallow=1";
+    
+    # util packages
+    hectic-util = {
+      url = "github:hectic-lab/util.nix";
+      inputs.nixpkgs.follows = "nixpkgs-25-05";
+    };
   };
 
-  outputs = {self, nixos-wsl, nix-on-droid, nixpkgs-24-05, nixpkgs-unstable, deploy-rs, ...}@inputs: 
+  outputs = {self, nixos-wsl, nix-on-droid, nixpkgs-24-05, nixpkgs-25-05,nixpkgs-unstable, deploy-rs, ...}@inputs: 
   let
     flakeRootPath = ./.;
   
@@ -109,7 +118,7 @@
       nixosConfigurations = let 
         mkNixosConfiguration = self.lib.mkNixosConfiguration ./.;
       in builtins.listToAttrs [
-        (mkNixosConfiguration nixpkgs-24-05 "home" {
+        (mkNixosConfiguration nixpkgs-25-05 "home" {
           config = { 
 	    allowUnfree = true;
 	    nvidia.acceptLicense = true;
@@ -155,7 +164,7 @@
         (let
 	  system = "x86_64-linux";
 	in
-	mkNixosConfiguration nixpkgs-24-05 "neverlate" {
+	mkNixosConfiguration nixpkgs-25-05 "neverlate" {
 	  inherit system;
           config = { 
 	    allowUnfree = true;
@@ -170,14 +179,14 @@
 	    configType = "nixos";
           };
         })
-        (mkNixosConfiguration nixpkgs-24-05 "wsl" {
+        (mkNixosConfiguration nixpkgs-25-05 "wsl" {
           config = { 
 	    allowUnfree = true;
 	  };
           system = "x86_64-linux";
 	  modules = [
 	    nixos-wsl.nixosModules.default {
-              system.stateVersion = "24.05";
+              system.stateVersion = "25.05";
 	      wsl.enable = true;
 	    }
 	  ];

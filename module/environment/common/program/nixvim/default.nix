@@ -2,6 +2,7 @@
 
 {
   enable = true;
+  colorscheme = "slate";
   colorschemes.kanagawa = {
     enable = true;
     settings = {
@@ -57,6 +58,21 @@
     ]) ++
     (with pkgs; [ postgres-lsp ]);
   plugins = {
+    avante = {
+      enable = true;
+      settings = {
+        provider = "claude";
+        providers = {
+          claude = {
+            endpoint = builtins.getEnv "CLAUDE_API_URL";
+            model = "claude-3.5-sonnet-20240606";
+            timeout = 30000;
+            temperature = 0.4;
+            max_completion_tokens = 8192;
+          };
+        };
+      };
+    };
     # loading spin for lsp server
     fidget.enable = true;
     # vim way directory redactor

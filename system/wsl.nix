@@ -25,6 +25,7 @@
   };
 
   users.defaultUserShell = pkgs.zsh;
+  nix.package = lib.mkForce pkgs.nixVersions.nix_2_29;
 
   users.groups.owner = {};
 
@@ -80,6 +81,7 @@
   # services.xserver.xkb.layout = "us";
   # services.xserver.xkb.options = "eurosign:e,caps:escape";
 
+
   # Enable CUPS to print documents.
   # services.printing.enable = true;
 
@@ -120,6 +122,22 @@
     man-db.enable = false;
     mandoc.enable = true;
   };
+
+  services.samba = {
+    enable = true;
+    shares = {
+      sshfs = {
+        path = "/home/yukkop/umbriel/vproxy";
+        browseable = true;
+        "read only" = false;
+        "guest ok" = true;
+      };
+    };
+  };
+
+  # Optional: allow firewall access for Samba
+  networking.firewall.allowedTCPPorts = [ 139 445 ];
+  networking.firewall.allowedUDPPorts = [ 137 138 ];
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
@@ -163,5 +181,5 @@
   #
   # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
 
-  system.stateVersion = "24.05"; # Did you read the comment?
+  system.stateVersion = "25.05"; # Did you read the comment?
 }

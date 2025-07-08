@@ -1,4 +1,4 @@
-{ inputs, lib, config, nixosModules,  ... }@args:
+{ inputs, lib, config, nixosModules, pkgs,  ... }@args:
 let 
   user = "yukkop";
   cfg = config.preset.user."${user}";
@@ -89,6 +89,45 @@ in
           ];
 
           home.stateVersion = "24.05";
+          home.packages =
+	  let
+	    pkgs_ = import inputs.nixpkgs-newest {
+               inherit (pkgs) system;
+	       config.allowUnfree = true;
+	    };
+	  in
+	  (with pkgs_; [
+            code-cursor
+          ]) ++ (with pkgs; [pinentry-gnome3]) ++ [
+            inputs.hectic-util.packages.${pkgs.system}.slpt
+          ];
+          
+          programs.password-store = {
+            enable = true;
+            package = (pkgs.pass.override {
+              x11Support = false;
+              waylandSupport = false;
+              dmenuSupport = false;
+            }).withExtensions (exts: with exts; [
+              pass-otp
+            ]);
+            settings.PASSWORD_STORE_DIR = "/home/yukkop/.pass";
+          };
+
+	  programs.gpg = {
+            enable = true;
+            homedir = "/home/yukkop/.gnupg";
+          };
+          # Cache passpharses for some time
+          services.gpg-agent = {
+            enable = true;
+            pinentryPackage = pkgs.pinentry-qt;
+            # NOTE: (that's what i've thought:) Type password from tty instead of the
+            #       GUI - useful for SSH
+            enableZshIntegration = true;
+            defaultCacheTtl = 60*60;
+            maxCacheTtl = 60*60*24;
+          };
   
           home.persistence."/persist/home/${user}" = lib.mkIf config.preset.impermanence {
             directories = [
